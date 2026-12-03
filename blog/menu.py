@@ -10,8 +10,10 @@ def mostrar_menu():
         print("1 - Listar posts")
         print("2 - Buscar por titulo")
         print("3 - Filtrar por tag")
-        print("4 - Validar posts")
-        print("5 - Salir")
+        print("4 - Crear nuevo post")
+        print("5 - Validar posts")
+        print("6 - Guardar posts en JSON")
+        print("7 - Salir")
 
         try:
             opcion = int(input("Elegí una opción: "))
@@ -28,3 +30,13 @@ def pedir_titulo():
 # Pide el tag a filtrar
 def pedir_tag():
     return input("Ingrese el tag a filtrar: ").strip()
+
+
+# Pide los datos de un post nuevo
+def pedir_datos_post():
+    titulo = input("Título: ").strip()
+    contenido = input("Contenido: ").strip()
+    tags = input("Tags (separados por coma): ").strip()
+    estado = input("Estado (borrador, publicado o archivado): ").strip().lower()
+
+    return titulo, contenido, tags, estado

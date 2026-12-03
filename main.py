@@ -1,55 +1,40 @@
 # Archivo principal del sistema de blog
 
-from blog.datos import posts
-from blog.menu import mostrar_menu, pedir_titulo, pedir_tag
-from blog.operaciones import listar_posts, buscar_por_titulo, filtrar_por_tag
-from blog.validaciones import validar_posts
+from blog.datos import cargar_posts, guardar_posts
+from blog.menu import mostrar_menu
+from blog.modelos import Blog
+from blog.operaciones import buscar, filtrar, crear
 
 
 # Programa principal
 if __name__ == "__main__":
+    # Crea el blog y carga los posts guardados
+    blog = Blog()
+    blog.cargar_desde_diccionarios(cargar_posts())
+
     while True:
         opcion = mostrar_menu()
 
-        # Opción 1: mostrar todos los posts
         if opcion == 1:
             print("Listando posts...")
-            listar_posts(posts)
+            blog.listar_posts(blog.obtener_posts())
 
-        # Opción 2: buscar por título
         elif opcion == 2:
-            termino = pedir_titulo()
+            buscar(blog)
 
-            if termino == "":
-                print("La búsqueda no puede estar vacía.")
-            else:
-                resultados = buscar_por_titulo(posts, termino)
-
-                if len(resultados) == 0:
-                    print("No se encontraron posts con ese título.")
-                else:
-                    listar_posts(resultados)
-
-        # Opción 3: filtrar por tag
         elif opcion == 3:
-            tag = pedir_tag()
+            filtrar(blog)
 
-            if tag == "":
-                print("El tag no puede estar vacío.")
-            else:
-                resultados = filtrar_por_tag(posts, tag)
-
-                if len(resultados) == 0:
-                    print("No se encontraron posts con ese tag.")
-                else:
-                    listar_posts(resultados)
-
-        # Opción 4: validar posts
         elif opcion == 4:
-            validar_posts(posts)
+            crear(blog)
 
-        # Opción 5: salir del programa
         elif opcion == 5:
+            blog.validar_posts()
+
+        elif opcion == 6:
+            guardar_posts(blog.posts_a_diccionarios())
+
+        elif opcion == 7:
             print("Saliendo... ¡Hasta luego!")
             break
 

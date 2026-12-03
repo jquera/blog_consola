@@ -1,39 +1,61 @@
-# Operaciones del blog: listar, buscar y filtrar
+# Operaciones del menú: unen los datos ingresados con los métodos del blog
+
+from blog.datos import perfil_autor, estados_post, etiquetas_blog
+from blog.menu import pedir_titulo, pedir_tag, pedir_datos_post
+from blog.modelos import Post, autor_desde_diccionario
 
 
-# Muestra los posts de una lista
-def listar_posts(lista):
-    for post in lista:
-        autor = post.get("autor", {})
+# Busca posts por título
+def buscar(blog):
+    termino = pedir_titulo()
 
-        # El autor tiene que ser un diccionario
-        if type(autor) == dict:
-            nombre = autor.get("nombre", "Sin nombre")
+    if termino == "":
+        print("La búsqueda no puede estar vacía.")
+    else:
+        resultados = blog.buscar_por_titulo(termino)
+
+        if len(resultados) == 0:
+            print("No se encontraron posts con ese título.")
         else:
-            nombre = "Autor incorrecto"
-
-        print(f"{post.get('id', '-')} | {post.get('titulo', 'Sin título')} | {nombre} | {post.get('estado', 'Sin estado')}")
+            blog.listar_posts(resultados)
 
 
-# Retorna los posts cuyo título contiene el término
-def buscar_por_titulo(lista, termino):
-    resultados = []
+# Filtra posts por tag
+def filtrar(blog):
+    tag = pedir_tag()
 
-    for post in lista:
-        if termino.lower() in post.get("titulo", "").lower():
-            resultados.append(post)
+    if tag == "":
+        print("El tag no puede estar vacío.")
+    else:
+        resultados = blog.filtrar_por_tag(tag)
 
-    return resultados
+        if len(resultados) == 0:
+            print("No se encontraron posts con ese tag.")
+        else:
+            blog.listar_posts(resultados)
 
 
-# Retorna los posts que tienen el tag buscado
-def filtrar_por_tag(lista, tag):
-    resultados = []
+# Crea un post nuevo y lo agrega al blog
+def crear(blog):
+    titulo, contenido, texto_tags, estado = pedir_datos_post()
 
-    for post in lista:
-        for etiqueta in post.get("tags", []):
-            if tag.lower() == etiqueta.lower():
-                resultados.append(post)
-                break
+    # Separa los tags y descarta los vacíos
+    tags = []
 
-    return resultados
+    for tag in texto_tags.split(","):
+        if tag.strip() != "":
+            tags.append(tag.strip())
+
+    if titulo == "" or contenido == "" or len(tags) == 0:
+        print("Error: el título, el contenido y los tags no pueden estar vacíos.")
+    elif estado not in estados_post:
+        print("Error: el estado no es válido.")
+    else:
+        autor = autor_desde_diccionario(perfil_autor)
+        post = Post(blog.siguiente_id(), titulo, contenido, autor, tags, estado)
+        blog.agregar_post(post)
+
+        for tag in tags:
+            etiquetas_blog.add(tag)
+
+        print("Post creado. Usá la opción 6 para guardarlo.")
